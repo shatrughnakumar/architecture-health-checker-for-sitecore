@@ -1,0 +1,12 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {spawnSync} from 'node:child_process';import {scan} from '../src/scanner.js';import {render} from '../src/reporters.js';
+const fixture='examples/review-project';const result=scan(fixture);const by=id=>result.results.find(r=>r.id===id);
+test('15 unique rules',()=>{assert.equal(result.results.length,15);assert.equal(new Set(result.results.map(r=>r.id)).size,15)});
+test('literal credential and public name flagged without disclosure',()=>{assert.equal(by('SEC-001').status,'failed');assert.equal(by('SEC-003').status,'failed');assert.ok(!render(result,'json').includes('synthetic-fake-value-only'))});
+test('configuration and strict mode findings',()=>{assert.equal(by('ARCH-001').status,'failed');assert.equal(by('QUAL-001').status,'failed')});
+test('manual review not scored as pass',()=>{assert.equal(by('PERF-001').status,'manual-review');assert.ok(result.coverage.scored<15)});
+test('clean fixture config passes',()=>{const r=scan('examples/healthy-project');assert.equal(r.results.find(x=>x.id==='ARCH-001').status,'passed')});
+test('unsupported project rejected',()=>assert.throws(()=>scan('.'),/Unsupported/));
+test('HTML escaping',()=>{const r=structuredClone(result);r.results[0].evidence=['<script>alert(1)</script>'];assert.ok(render(r,'html').includes('&lt;script&gt;'));assert.ok(!render(r,'html').includes('<script>'))});
+test('CLI fail threshold and JSON',()=>{const r=spawnSync(process.execPath,['src/cli.js','scan',fixture,'--format','json','--fail-on','critical'],{encoding:'utf8'});assert.equal(r.status,1);assert.equal(JSON.parse(r.stdout).schemaVersion,1)});
+test('tracked env, skipped symlinks and output protection',()=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'health-'));try{fs.copyFileSync(fixture+'/package.json',d+'/package.json');fs.writeFileSync(d+'/.env','SECRET=fake');const git=(...args)=>spawnSync('git',['-C',d,...args]);assert.equal(git('init').status,0);assert.equal(git('add','.env').status,0);assert.equal(scan(d).results.find(x=>x.id==='SEC-002').status,'failed');const r=spawnSync(process.execPath,['src/cli.js','scan',d,'--output',d+'/.env']);assert.equal(r.status,2);assert.equal(fs.readFileSync(d+'/.env','utf8'),'SECRET=fake');}finally{fs.rmSync(d,{recursive:true,force:true})}});
+test('invalid CLI options',()=>assert.equal(spawnSync(process.execPath,['src/cli.js','scan',fixture,'--format','bad']).status,2));

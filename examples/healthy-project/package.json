@@ -1,0 +1,1 @@
+{"name":"synthetic-fixture","private":true,"dependencies":{"@sitecore-content-sdk/nextjs":"^2.5.0","next":"^15.0.0"},"scripts":{"test":"node --test"}}
