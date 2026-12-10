@@ -41,3 +41,15 @@ Only app roots declaring `@sitecore-content-sdk/nextjs` 2.x (exact/caret/tilde) 
 ## Contribute
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). MIT license. Maintained by Shatrughna Kumar; [technical blog](https://www.shatrughnakumar.com/).
+
+## Disclaimer
+
+This project is an independent, community-driven, open-source contribution developed and maintained by Shatrughna Kumar.
+
+It is not affiliated with, endorsed, sponsored, or officially supported by Sitecore.
+
+Sitecore® and its associated product names are trademarks of their respective owners and are used solely to identify platform compatibility.
+
+The assessment rules are intended to assist technical reviews and do not constitute an official Sitecore architecture assessment, security audit, certification, or guarantee of compliance.
+
+Users are responsible for validating all findings within their own project context.
