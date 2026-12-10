@@ -1,4 +1,4 @@
-# Sitecore Architecture Health Checker
+# Architecture Health Checker for Sitecore
 
 An independent, open-source, read-only architecture assessment toolkit for Sitecore Content SDK 2.x / Next.js applications. Not an official Sitecore product or certification.
 
